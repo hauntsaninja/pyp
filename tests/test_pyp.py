@@ -75,6 +75,18 @@ def compare_scripts(explain_output: str, script: str) -> None:
 # ====================
 
 
+def test_assign():
+    cmd = ["-v", "file=a'b=c", "--assign", "sep=:", "file + sep + line"]
+    assert run_pyp(cmd, "hello") == "a'b=c:hello\n"
+    assert run_pyp("pyp -v n=01 -b 'n += n' n") == "0101\n"
+
+
+@pytest.mark.parametrize("arg", ["missing", "a.b=x", "class=x", "__debug__=x"])
+def test_invalid_assignment(arg):
+    with pytest.raises(SystemExit, match="2"):
+        run_pyp(["-v", arg, "pass"])
+
+
 def test_examples():
     """Test approximately the examples in the README."""
 

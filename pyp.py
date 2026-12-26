@@ -6,6 +6,7 @@ import ast
 import importlib
 import inspect
 import itertools
+import keyword
 import os
 import sys
 import textwrap
@@ -685,6 +686,13 @@ def run_pyp(args: argparse.Namespace) -> None:
         ) from e
 
 
+def parse_assignment(arg: str) -> str:
+    name, sep, value = arg.partition("=")
+    if not sep or not name.isidentifier() or keyword.iskeyword(name) or name == "__debug__":
+        raise argparse.ArgumentTypeError("expected NAME=VALUE with a valid Python name")
+    return f"{name} = {value!r}"
+
+
 def parse_options(args: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="pyp",
@@ -715,6 +723,15 @@ def parse_options(args: list[str]) -> argparse.Namespace:
         default=[],
         metavar="CODE",
         help="Python to run before processing input",
+    )
+    parser.add_argument(
+        "-v",
+        "--assign",
+        action="append",
+        dest="before",
+        type=parse_assignment,
+        metavar="NAME=VALUE",
+        help="Assign a string value before processing input",
     )
     parser.add_argument(
         "-a",
